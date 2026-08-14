@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>رحلة المهندسة ميس ✨</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:linear-gradient(135deg,#071b18,#0b302b 55%,#123f37);color:#f4fffc;min-height:100vh}.wrap{max-width:1050px;margin:auto;padding:28px 18px}.hero{display:flex;justify-content:space-between;gap:18px;align-items:center;background:#ffffff0d;border:1px solid #ffffff18;border-radius:28px;padding:24px;backdrop-filter:blur(10px)}h1{margin:0 0 8px;font-size:32px}.sub{color:#b9d8d1}.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{background:#071b18aa;border:1px solid #ffffff15;padding:10px 14px;border-radius:16px;text-align:center}.stat b{display:block;font-size:20px}.progress{margin-top:18px;background:#ffffff12;border-radius:99px;height:13px;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,#5eead4,#a7f3d0);transition:.5s}.section{margin-top:22px}.section h2{margin-bottom:14px}.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.level{position:relative;border:1px solid #ffffff18;background:#ffffff0d;border-radius:24px;padding:20px;min-height:165px;transition:.25s}.level.unlocked:hover{transform:translateY(-4px);border-color:#5eead4}.level.done{background:#164e4166}.level.locked{opacity:.45;filter:saturate(.5)}.num{font-size:13px;color:#9bd8cb}.level h3{margin:8px 0}.level p{color:#b9d8d1;font-size:14px;line-height:1.6}.btn{border:0;border-radius:14px;padding:11px 16px;font-weight:bold;cursor:pointer;background:#5eead4;color:#06352e}.btn:disabled{cursor:not-allowed;opacity:.5}.taskbox{background:#ffffff0d;border:1px solid #ffffff18;border-radius:24px;padding:20px}.task{display:flex;align-items:center;gap:12px;padding:12px;border-radius:15px;background:#071b1866;margin:8px 0}.task input{width:19px;height:19px;accent-color:#5eead4}.reward{margin-top:16px;padding:16px;border-radius:18px;background:#5eead414;border:1px dashed #5eead455}.footer{text-align:center;color:#8fb8b0;padding:28px}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(30px);opacity:0;background:#d9fff7;color:#06352e;padding:14px 20px;border-radius:16px;font-weight:bold;transition:.3s;z-index:5}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style></head>
+<body><div class="wrap">
+<header class="hero"><div><h1>🌷 رحلة المهندسة ميس</h1><div class="sub">كل جلسة دراسة تقرّبك خطوة من النهاية. لا تستعجلي… بس لا توقفي. 💚</div></div><div class="stats"><div class="stat">المستوى<b id="level">1</b></div><div class="stat">XP<b id="xp">0</b></div><div class="stat">🔥 أيام<b id="streak">0</b></div></div></header>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<section class="section"><h2>🗺️ خريطة الرحلة</h2><div class="map" id="map"></div></section>
+<section class="section"><h2>🎯 تحدّي المستوى الحالي</h2><div class="taskbox" id="tasks"></div></section>
+<div class="footer">👑 النهاية ليست بعيدة يا مهندسة ميس — كمّلي المستوى الحالي أولًا.</div></div><div class="toast" id="toast"></div>
+<script>
+const levels=[
+ ['🌱','البداية','أول خطوة في الرحلة',['25 دقيقة دراسة','اكتبي هدف الجلسة','أنجزي أول مهمة']],
+ ['📚','مرحلة الفهم','ابدئي تبني الأساس',['50 دقيقة دراسة','راجعي ما درستِه','حلّي 5 أسئلة']],
+ ['⚡','بدأتِ تسيطري','هنا يبدأ التحدي الحقيقي',['60 دقيقة دراسة','أنجزي جزءًا كاملًا','اختبري نفسك']],
+ ['🧠','مرحلة الإتقان','لا تحفظي… افهمي',['75 دقيقة دراسة','حلّي 10 أسئلة','راجعي الأخطاء']],
+ ['⚔️','BOSS LEVEL','واجهِي أصعب جزء',['90 دقيقة دراسة','أنجزي مهمة صعبة','اختبار بدون مساعدة']],
+ ['👑','FINAL LEVEL','آخر خطوة… ثم انتصارك',['راجعي كل ما سبق','اختبار نهائي','أعلني أن المادة انتهت 🎓']]
+];
+let state=JSON.parse(localStorage.getItem('maysStudyQuest')||'null')||{level:0,xp:0,streak:0,done:{}};
+function save(){localStorage.setItem('maysStudyQuest',JSON.stringify(state))}
+function render(){document.getElementById('level').textContent=state.level+1;document.getElementById('xp').textContent=state.xp;document.getElementById('streak').textContent=state.streak;document.getElementById('bar').style.width=(state.level/(levels.length-1)*100)+'%';
+const map=document.getElementById('map');map.innerHTML='';levels.forEach((l,i)=>{let d=state.done[i]||0;let locked=i>state.level;let el=document.createElement('div');el.className='level '+(locked?'locked ':'')+(d===l[3].length?'done':'')+(locked?'':' unlocked');el.innerHTML=`<div class="num">LEVEL ${i+1} ${locked?'🔒':d===l[3].length?'✅':'🔓'}</div><h3>${l[0]} ${l[1]}</h3><p>${l[2]}</p>${i===state.level&&!locked?'<button class="btn" onclick="focusTasks()">ابدئي التحدي ✨</button>':''}`;map.appendChild(el)});renderTasks()}
+function renderTasks(){let box=document.getElementById('tasks'),i=state.level,l=levels[i];if(!l){box.innerHTML='<h3>🎓 خلصتِ كل الرحلة!</h3>';return}let d=state.done[i]||0;box.innerHTML=`<h3>${l[0]} ${l[1]}</h3><p class="sub">${l[2]}</p>`+l[3].map((t,j)=>`<label class="task"><input type="checkbox" ${j<d?'checked':''} ${j>d?'disabled':''} onchange="completeTask(${j})"> <span>${t}</span></label>`).join('')+`<div class="reward">✨ كل مهمة مكتملة = <b>25 XP</b><br>عند إنهاء المستوى كله، تنتقلين تلقائيًا للمستوى التالي.</div>`}
+function completeTask(j){let d=state.done[state.level]||0;if(j!==d)return;state.done[state.level]=d+1;state.xp+=25;if(state.done[state.level]===levels[state.level][3].length){state.xp+=50;state.streak++;toast('🎉 مستوى مكتمل! فتحنا لكِ المستوى التالي 🔓');if(state.level<levels.length-1)state.level++;else toast('👑 مهندسة ميس، هزمتي الـ FINAL BOSS!');}else toast('✨ ممتاز! +25 XP');save();render()}
+function toast(t){let x=document.getElementById('toast');x.textContent=t;x.classList.add('show');setTimeout(()=>x.classList.remove('show'),2200)}function focusTasks(){document.getElementById('tasks').scrollIntoView({behavior:'smooth'})}render();
+</script></body></html>
